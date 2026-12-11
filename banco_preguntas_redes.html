@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de preguntas · Redes</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#283650;--text:#edf3ff;--muted:#9aabc6;--accent:#8b9cff;--good:#55d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2850 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:36px 22px 70px}.top{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:26px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:8px 0}.sub{color:var(--muted);margin:0}
+.counter{border:1px solid var(--line);background:#121a2dcc;border-radius:16px;padding:12px 16px;min-width:120px;text-align:center}
+.counter strong{font-size:24px;display:block}.counter span{color:var(--muted);font-size:12px}
+.controls{position:sticky;top:0;z-index:5;background:#0b1020eF;backdrop-filter:blur(16px);padding:14px 0 16px;border-bottom:1px solid #283650;margin-bottom:20px}
+.searchrow{display:flex;gap:10px;align-items:center}.search{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);font:inherit;outline:none}.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b9cff22}
+.toggle{display:flex;align-items:center;gap:9px;color:var(--muted);white-space:nowrap;font-size:13px;cursor:pointer}.toggle input{accent-color:var(--accent);width:17px;height:17px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:10px}
+.list{display:grid;gap:13px}.question{background:linear-gradient(145deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:16px;padding:20px 21px;transition:.2s}.question.done{opacity:.55}.question.done .qtitle{text-decoration:line-through;text-decoration-color:#8290a8}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.number{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.1em;text-transform:uppercase}.donebtn{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}.donebtn:hover{border-color:var(--good);color:var(--good)}.done .donebtn{color:var(--good);border-color:#55d6a055}
+.qtitle{font-size:17px;font-weight:650;margin:0 0 14px;line-height:1.45}
+.options{display:grid;gap:7px;margin:0;padding:0;list-style:none}.option{display:flex;gap:10px;align-items:flex-start;background:#ffffff05;border:1px solid #283650;border-radius:10px;padding:9px 11px;color:#cbd6e9}.letter{color:#8e9fbd;font-weight:750;min-width:18px}.correct{border-color:#55d6a066;background:#55d6a00d;color:#e5fff3}.correct .letter{color:var(--good)}
+.answer{margin-top:13px;padding:11px 13px;background:#55d6a00d;border:1px solid #55d6a044;border-radius:10px;color:#d9ffed}.answer b{color:var(--good)}
+.match{display:grid;gap:8px}.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:9px 11px;background:#ffffff05;border:1px solid #283650;border-radius:10px}.pair .left{color:#cbd6e9}.pair .right{color:#b9f4d8}.source{font-size:11px;color:#8292ae;margin-top:12px}
+.empty{text-align:center;color:var(--muted);padding:50px 20px;border:1px dashed var(--line);border-radius:16px}
+@media(max-width:620px){.wrap{padding:25px 14px 50px}.top{align-items:flex-start}.counter{min-width:88px;padding:9px}.counter strong{font-size:20px}.searchrow{align-items:stretch;flex-direction:column}.toggle{padding:4px 2px}.question{padding:16px}.pair{grid-template-columns:1fr;gap:3px}.pair .right{padding-left:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div><div class="eyebrow">Repaso · RL-UD2.1</div><h1>Banco de preguntas</h1><p class="sub">Preguntas, opciones y respuestas correctas de Arquitectura de redes.</p></div>
+  <div class="counter"><strong id="progress">0/25</strong><span>completadas</span></div>
+</header>
+<section class="controls">
+  <div class="searchrow">
+    <input id="search" class="search" type="search" placeholder="Buscar por pregunta, opción o respuesta…">
+    <label class="toggle"><input id="hideDone" type="checkbox"> Ocultar las que ya hice</label>
+  </div>
+  <div class="meta"><span id="shown">25 preguntas</span><span>El progreso se guarda en este navegador</span></div>
+</section>
+<main id="list" class="list"></main>
+</div>
+<script>
+const questions = [
+{n:1,q:"Hoy, en el direccionamiento de una red, la dirección IP identifica cada equipo. ¿Qué identifica el programa al que va cada mensaje?",opts:["La dirección MAC","El nombre del equipo","El número de puerto","La máscara de subred"],correct:[2],source:"p. 5"},
+{n:2,q:"Elige en cada desplegable la capa de la arquitectura TCP/IP que va en cada número. La capa 1 es la más baja, junto al medio de transmisión, y la 4, la más alta, junto a los programas.",pairs:[["Capa 1 (la más baja)","Acceso a red"],["Capa 2","Internet"],["Capa 3","Transporte"],["Capa 4 (la más alta)","Aplicación"]],source:"p. 18"},
+{n:3,q:"El modelo OSI de la ISO es un modelo de referencia. ¿Qué define?",opts:["La función de cada una de sus capas","Los cables y conectores de la red","Los protocolos de cada capa","Los servicios exactos de cada capa"],correct:[0],source:"p. 13"},
+{n:4,q:"La capa de aplicación de TCP/IP hace el trabajo de tres capas del modelo OSI. ¿Cuáles? Marca las 3.",opts:["Aplicación","Red","Enlace de datos","Presentación","Sesión","Transporte"],correct:[0,3,4],source:"p. 21"},
+{n:5,q:"Los protocolos trabajan en tres niveles. Relaciona cada nivel con su ejemplo y su función.",pairs:[["Bajo nivel","Ethernet y Wi-Fi: señales por el medio"],["Alto nivel","HTTP: comunica las aplicaciones"],["Nivel intermedio","TCP: sesiones y control de errores"]],source:"p. 4"},
+{n:6,q:"En una arquitectura por capas, relaciona cada término con su definición.",pairs:[["Capa o nivel","Cada nivel de abstracción"],["SAP","Puertas de acceso a los servicios"],["Servicios","Funciones que ofrece a la capa superior"],["Interfaz","Reglas para llamar a un servicio"]],source:"p. 9"},
+{n:7,q:"En el destino, cada capa lee y quita su cabecera al subir los datos. ¿Cómo se llama este proceso?",opts:["Multiplexación","Desencapsulación","Encapsulación","Fragmentación"],correct:[1],source:"p. 11"},
+{n:8,q:"En una red, ¿qué hace el protocolo DNS?",opts:["Averigua la MAC de un equipo","Cifra los datos de la conexión","Reparte las IP automáticamente","Traduce nombres a direcciones IP"],correct:[3],source:"p. 20"},
+{n:9,q:"En una arquitectura por capas, ¿cómo se llaman las entidades o procesos que están al mismo nivel en máquinas diferentes y se comunican mediante un protocolo?",opts:["Entidades pares","Entidades adyacentes","Puntos de acceso (SAP)","Proveedores del servicio"],correct:[0],source:"p. 10"},
+{n:10,q:"Al encapsular, el mensaje que llega a una capa supera su tamaño máximo. ¿Qué hace esa capa?",opts:["Lo parte en trozos con su cabecera","Lo pasa entero a la capa de abajo","Quita las cabeceras de arriba","Lo descarta y avisa al emisor"],correct:[0],source:"p. 12"},
+{n:11,q:"En TCP/IP, la información se divide en trozos que pueden seguir rutas diferentes. ¿Qué se consigue así?",opts:["Que lleguen siempre en orden","Cifrar cada trozo por separado","Si una ruta falla, siguen por otra","Usar menos cables en la red"],correct:[2],source:"p. 17"},
+{n:12,q:"La arquitectura de una red depende de tres características. Marca las 3 correctas.",opts:["Protocolos de comunicaciones","Topología","Encapsulación","Encaminamiento","Multiplexación","Método de acceso a la red"],correct:[0,1,5],source:"p. 3"},
+{n:13,q:"Clasifica cada capa: ¿está solo en el modelo OSI, solo en TCP/IP o en los dos con el mismo nombre?",pairs:[["Enlace de datos","Solo en OSI"],["Física","Solo en OSI"],["Sesión","Solo en OSI"],["Transporte","En los dos"],["Internet","Solo en TCP/IP"],["Aplicación","En los dos"],["Presentación","Solo en OSI"],["Red","Solo en OSI"],["Acceso a red","Solo en TCP/IP"]],source:"p. 21"},
+{n:14,q:"Relaciona cada problema de diseño de una red con lo que hay que resolver.",pairs:[["Saturación del receptor","Que un emisor rápido no sature al lento"],["Acceso al medio","Controla quién transmite: sin colisiones"],["Mantenimiento del orden","Ordena mensajes que llegan desordenados"]],source:"p. 6"},
+{n:15,q:"En una arquitectura por niveles (capas), ¿con qué niveles se comunica cada nivel?",opts:["Solo con el nivel físico","Con el inmediato superior e inferior","Con cualquier nivel del otro equipo","Con todos los niveles de su equipo"],correct:[1],source:"p. 8"},
+{n:16,q:"Relaciona cada capa alta del modelo OSI con su función.",pairs:[["Presentación","Traduce y cifra los datos"],["Transporte","Asegura que lleguen bien al otro extremo"],["Aplicación","Está en contacto con los programas"],["Sesión","Establece y reanuda las sesiones"]],source:"p. 15"},
+{n:17,q:"Varias comunicaciones tienen que compartir un tramo de la red con un único medio de transmisión sin interferirse. ¿Qué problema de diseño es?",opts:["Direccionamiento","Control de errores","Multiplexación","Encaminamiento"],correct:[2],source:"p. 7"},
+{n:18,q:"Elige en cada desplegable la capa del modelo OSI que va en cada número. La capa 1 es la física, la más baja, junto al medio de transmisión, y la 7, la más alta, junto a los programas.",pairs:[["Capa 2","Enlace de datos"],["Capa 3","Red"],["Capa 4","Transporte"],["Capa 5","Sesión"],["Capa 6","Presentación"],["Capa 7 (la más alta)","Aplicación"]],source:"p. 14–15"},
+{n:19,q:"En una red, ¿qué es el software de red?",opts:["Los cables y aparatos de la red","El conjunto de capas de una red","La topología y el método de acceso","Programas que gestionan la red"],correct:[3],source:"p. 2"},
+{n:20,q:"Clasifica cada característica: ¿es del protocolo de transporte TCP o de UDP?",pairs:[["Envía sin establecer conexión","UDP"],["Vídeo y voz en directo","UDP"],["Reenvía lo que se pierde","TCP"],["Se usa en la web y el correo","TCP"],["Ordena los segmentos","TCP"],["Orientado a la conexión","TCP"],["Más rápido y ligero","UDP"],["No confirma lo que llega","UDP"]],source:"p. 19"},
+{n:21,q:"Elige en cada desplegable la capa del modelo híbrido que va en cada número. La capa 1 es la más baja, junto al medio de transmisión, y la 5, la más alta, junto a los programas.",pairs:[["Capa 1 (la más baja)","Física"],["Capa 2","Enlace"],["Capa 3","Red"],["Capa 4","Transporte"],["Capa 5 (la más alta)","Aplicación"]],source:"p. 22"},
+{n:22,q:"Relaciona cada capa baja del modelo OSI con su función.",pairs:[["Enlace de datos","Lleva la trama al siguiente equipo"],["Red","Elige la mejor ruta para el paquete"],["Física","Transmite los bits por el canal"]],source:"p. 14"},
+{n:23,q:"¿Cómo se llama la unidad de datos que envía TCP?",opts:["Paquete","Datagrama","Segmento","Trama"],correct:[2],source:"p. 15 y p. 18"},
+{n:24,q:"En el modelo OSI, ¿qué capa pone delante su cabecera y detrás una cola, y así forma la trama? Escribe su nombre.",answer:"Enlace de datos",source:"p. 16"},
+{n:25,q:"En las LAN, la capa de enlace del modelo híbrido se divide en dos subcapas. Marca las 2 correctas.",opts:["IP","ARP","TCP","LLC","MAC"],correct:[3,4],source:"p. 22"}
+];
+const list=document.getElementById('list'), search=document.getElementById('search'), hideDone=document.getElementById('hideDone');
+const done=new Set(JSON.parse(localStorage.getItem('redes_done')||'[]'));
+function render(){
+ const term=search.value.trim().toLocaleLowerCase('es');
+ const visible=questions.filter(x=>{
+   const hay=[x.q,...(x.opts||[]),...(x.pairs||[]).flat(),x.answer||''].join(' ').toLocaleLowerCase('es');
+   return hay.includes(term)&&!(hideDone.checked&&done.has(x.n));
+ });
+ document.getElementById('progress').textContent=done.size+'/25';
+ document.getElementById('shown').textContent=visible.length+' de 25 preguntas';
+ list.innerHTML='';
+ if(!visible.length){list.innerHTML='<div class="empty">No hay preguntas que coincidan con la búsqueda.</div>';return}
+ visible.forEach(x=>{
+  const card=document.createElement('article');card.className='question'+(done.has(x.n)?' done':'');
+  const head=document.createElement('div');head.className='qhead';
+  head.innerHTML='<span class="number">Pregunta '+x.n+'</span>';
+  const btn=document.createElement('button');btn.className='donebtn';btn.textContent=done.has(x.n)?'✓ Hecha':'Marcar como hecha';btn.setAttribute('aria-pressed',done.has(x.n));
+  btn.onclick=()=>{done.has(x.n)?done.delete(x.n):done.add(x.n);localStorage.setItem('redes_done',JSON.stringify([...done]));render()};
+  head.append(btn);card.append(head);
+  const title=document.createElement('h2');title.className='qtitle';title.textContent=x.q;card.append(title);
+  if(x.opts){
+   const ul=document.createElement('ul');ul.className='options';
+   x.opts.forEach((o,i)=>{const li=document.createElement('li');li.className='option'+(x.correct.includes(i)?' correct':'');li.innerHTML='<span class="letter">'+String.fromCharCode(97+i)+'.</span><span></span>';li.lastChild.textContent=o;ul.append(li)});card.append(ul);
+   const ans=document.createElement('div');ans.className='answer';ans.innerHTML='<b>Respuesta correcta:</b> ';ans.append(document.createTextNode(x.correct.map(i=>x.opts[i]).join(', ')));card.append(ans);
+  }else if(x.pairs){
+   const pairs=document.createElement('div');pairs.className='match';
+   x.pairs.forEach(([a,b])=>{const p=document.createElement('div');p.className='pair';const l=document.createElement('span');l.className='left';l.textContent=a;const r=document.createElement('span');r.className='right';r.textContent=b;p.append(l,r);pairs.append(p)});card.append(pairs);
+   const ans=document.createElement('div');ans.className='answer';ans.innerHTML='<b>Relaciones correctas:</b> ';ans.append(document.createTextNode(x.pairs.map(([a,b])=>a+' → '+b).join(' · ')));card.append(ans);
+  }else{
+   const ans=document.createElement('div');ans.className='answer';ans.innerHTML='<b>Respuesta correcta:</b> ';ans.append(document.createTextNode(x.answer));card.append(ans);
+  }
+  const source=document.createElement('div');source.className='source';source.textContent='Fuente: presentación RL-UD2.1 Arquitectura de redes · '+x.source;card.append(source);
+  list.append(card);
+ });
+}
+search.addEventListener('input',render);hideDone.addEventListener('change',render);render();
+</script>
+</body>
+</html>
